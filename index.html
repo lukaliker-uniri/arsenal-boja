@@ -172,7 +172,7 @@ draw();
 (async()=>{
  const c=window.claude;
  const offline=()=>{$("status").textContent="Oznake se spremaju samo u ovom pregledniku."};
- if(!c){offline();$("save").hidden=false;$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({owned:[...own]})],{type:"application/json"}));a.download="arsenal-boja.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};return}
+ if(!c){offline();$("save").hidden=false;$("save").onclick=async()=>{if(matchMedia("(pointer: coarse)").matches&&navigator.canShare){const f=new File([JSON.stringify({owned:[...own]})],"arsenal-boja.json",{type:"application/json"});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}}const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({owned:[...own]})],{type:"application/json"}));a.download="arsenal-boja.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};return}
  c.use("downloads").then(d=>{if(!d)return;$("save").hidden=false;$("save").onclick=()=>d.save({filename:"arsenal-boja.json",data:JSON.stringify({owned:[...own]})}).catch(()=>{$("status").textContent="Backup nije spremljen."})});
  c.use("desktop").then(async d=>{if(!d?.install)return;if(await d.install.state()==="available"){const b=$("install");b.hidden=false;b.onclick=()=>d.install.request()}}).catch(()=>{});
  const t=setTimeout(offline,10000);
