@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moj arsenal boja</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Arsenal boja">
+<meta name="theme-color" content="#1f7a3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231f7a3a' d='M16 1l13 7.5v15L16 31 3 23.500v-15z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='4' d='M9 16l5 5 9-10'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Popis Warpaints Fanatic boja za figurice na kojem klikom označiš boje koje imaš. Mreža obojenih pločica po skupinama, pretraga, filter imam/nemam, brojači i popis za kupnju. Paint inventory tracker for miniature painting.">
+<style>
+:root{--bg:#f4f4ef;--card:#fff;--fg:#1d1f1a;--mut:#6b6f62;--line:#dcddd2;--acc:#1f7a3a}
+@media (prefers-color-scheme:dark){:root{--bg:#151613;--card:#1f211c;--fg:#ecede6;--mut:#9ea291;--line:#363a30;--acc:#5fd382}}
+:root[data-theme="light"]{--bg:#f4f4ef;--card:#fff;--fg:#1d1f1a;--mut:#6b6f62;--line:#dcddd2;--acc:#1f7a3a}
+:root[data-theme="dark"]{--bg:#151613;--card:#1f211c;--fg:#ecede6;--mut:#9ea291;--line:#363a30;--acc:#5fd382}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 -apple-system,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:19px;margin:0 auto 0 0}
+#count{font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:6px;border-radius:3px;background:var(--line);margin:8px 0 10px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--acc)}
+#q{flex:1 1 180px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#status{color:var(--mut);font-size:12px;margin-top:6px;min-height:17px}
+</style>
+<header>
+<div class="row"><h1>Moj arsenal boja</h1><span id="count">0 / 216</span><button id="install" hidden>Instaliraj kao Mac app</button></div>
+<div class="bar"><div id="fill"></div></div>
+<div class="row">
+<input id="q" type="search" placeholder="Traži boju…" aria-label="Traži boju">
+<span class="seg row" role="group" aria-label="Raspored"><button data-v="poster">Poster</button><button data-v="groups">Skupine</button></span>
+<span class="seg row" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">Sve</button><button data-f="own" aria-pressed="false">Imam</button><button data-f="miss" aria-pressed="false">Nemam</button></span>
+<button id="reset" type="button">Resetiraj</button>
+</div>
+<div id="status" role="status">Učitavam spremljene boje…</div>
+</header>
+<style>
+main{padding:4px 16px 24px}
+h2{font-size:15px;margin:20px 0 8px}
+h2 span{color:var(--mut);font-weight:400;margin-left:6px}
+.comb{overflow-x:auto;padding:2px 0 4px}
+.hr{display:flex;gap:3px;width:max-content;height:calc(var(--w)*1.1547)}
+.hr+.hr{margin-top:calc(var(--w)*-.2887 + 3px)}
+.hr.odd{padding-left:calc(var(--w)/2 + 1.5px)}
+.p{--h:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);position:relative;flex:none;width:var(--w);height:calc(var(--w)*1.1547);padding:0;border:0;border-radius:0;background:var(--line);clip-path:var(--h)}
+.p i,.p em{position:absolute;inset:1.5px;clip-path:var(--h)}
+.p b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:600;font-size:clamp(10px,calc(var(--w)*.13),13px);line-height:1.15;text-align:center;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.p.light b{color:#111;text-shadow:0 0 3px #fff,0 0 2px #fff}
+.p em{display:none}
+.p[aria-pressed="true"]{background:var(--acc)}
+.p[aria-pressed="true"] i{inset:6px}
+.p[aria-pressed="true"] em{display:block;inset:4px;background:#fff}
+.p[aria-pressed="true"] i{z-index:1}
+.p[aria-pressed="true"] b{z-index:2}
+.p[aria-pressed="true"]::after{content:"✓";position:absolute;z-index:3;top:9%;left:50%;transform:translateX(-50%);width:19px;height:19px;border-radius:50%;background:var(--acc);color:var(--card);font:700 13px/19px system-ui}
+.p:focus-visible{outline:0;background:var(--fg)}
+.p.dim{opacity:.13}
+#empty{color:var(--mut);padding:24px 0}
+</style>
+<main id="list"></main>
+<style>
+footer{padding:0 16px 32px}
+footer label{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+footer label input{position:absolute;opacity:0;width:1px;height:1px}
+footer p{color:var(--mut);font-size:12px}
+#out{width:100%;height:160px;margin-top:10px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+</style>
+<footer>
+<div class="row"><button id="copy">Kopiraj popis za kupnju</button><button id="save" hidden>Spremi backup</button><label>Učitaj backup<input id="load" type="file" accept=".json,application/json"></label></div>
+<textarea id="out" hidden readonly aria-label="Popis za kupnju"></textarea>
+<p>Neslužbeni fan alat, nije povezan s proizvođačem. Nazivi su s postera Warpaints Fanatic (The Army Painter), a nijanse su približne.</p>
+</footer>
+<script>
+const P=[["Matt Black",0,["0d0b09"]],["Deep Grey",0,["494758"]],["Uniform Grey",0,["666772"]],["Ash Grey",0,["838285"]],["Company Grey",0,["bebcbf"]],["Brigade Grey",0,["d3d1d3"]],["Grey Castle",0,["8f8b7e"]],["Gargoyle Grey",0,["a69d8a"]],["Great Hall Grey",0,["bcb1a0"]],["Worn Stone",0,["c3bdaa"]],["Brainmatter Beige",0,["e0ddcf"]],["Matt White",0,["ffffff"]],["Night Sky",1,["313b4f"]],["Thunderous Blue",1,["374f76"]],["Stratos Blue",1,["3a5f90"]],["Wolf Grey",1,["5374a3"]],["Runic Cobalt",1,["7594b6"]],["Frost Blue",1,["9fc1e1"]],["Triumphant Navy",1,["1e2a4e"]],["Gothic Blue",1,["2d3974"]],["Ultramarine Blue",1,["2f4890"]],["Alpha Blue",1,["6778c4"]],["Baron Blue",1,["8093d2"]],["Augur Blue",1,["b0bfe7"]],["Imperial Navy",1,["14335c"]],["Regal Blue",1,["154b88"]],["Royal Blue",1,["1d5fb4"]],["Crystal Blue",1,["2d71c1"]],["Arctic Gem",1,["4196d8"]],["Bright Sapphire",1,["92d4f4"]],["Deep Ocean Blue",1,["212d3c"]],["Abyssal Blue",1,["174966"]],["Tidal Blue",1,["226894"]],["Phalanx Blue",1,["3188af"]],["Shieldwall Blue",1,["40a5cc"]],["Aegis Aqua",1,["56b8d7"]],["Deep Azure",2,["1b6775"]],["Hydra Turquoise",2,["349595"]],["Turquoise Siren",2,["4cb9b9"]],["Aquamarine",2,["66ccca"]],["Neptune Glow",2,["80d4d2"]],["Marine Mist",2,["99dcd2"]],["Scarab Green",2,["21353c"]],["Temple Gate Teal",2,["1b5b4d"]],["Pharaoh Guard",2,["23785d"]],["Talisman Teal",2,["3ab38b"]],["Aqua Alchemy",2,["4dc29d"]],["Amulet Aqua",2,["6ecdae"]],["Angel Green",3,["21372a"]],["Guardian Green",3,["2b5d41"]],["Greenskin",3,["266d30"]],["Eternal Hunt",3,["369c41"]],["Wild Green",3,["4abd4b"]],["Ferocious Green",3,["70ca67"]],["Emerald Forest",3,["57c03c"]],["Leafy Green",3,["6bc62e"]],["Rainforest",3,["80cc28"]],["Electric Lime",3,["b0da19"]],["Vivid Volt",3,["c7e337"]],["Afterglow",3,["e0ee75"]],["Evergreen Fog",3,["3a5f58"]],["Medieval Forest",3,["447967"]],["Patagon Pine",3,["5e9279"]],["Autumn Sage",3,["72b091"]],["Forest Faun",3,["9fcea4"]],["Mossy Green",3,["b0e2b6"]],["Woodland Camo",3,["364231"]],["Army Green",3,["435734"]],["Camouflage Green",3,["566a42"]],["Olive Drab",3,["66804b"]],["Necrotic Flesh",3,["97aa78"]],["Grotesque Green",3,["aec48f"]],["Brigandine Brown",4,["271e1e"]],["Bootstrap Brown",4,["41282a"]],["Leather Brown",4,["5e3730"]],["Paratrooper Tan",4,["956d64"]],["Command Khaki",4,["b38b80"]],["Urban Buff",4,["dbb1a3"]],["Tundra Taupe",4,["464736"]],["Prairie Ochre",4,["615c38"]],["Desert Yellow",4,["7c6838"]],["Wasteland Clay",4,["a08144"]],["Burnt Turf",4,["ba9345"]],["Barren Dune",4,["d9b75c"]],["Dusty Skull",4,["86745b"]],["Tomb King Tan",4,["a18c69"]],["Skeleton Bone",4,["beae85"]],["Ancient Stone",4,["cec197"]],["Bony Spikes",4,["e6d4b7"]],["Pale Sand",4,["efe9ce"]],["Demigod Flames",5,["d26c33"]],["Fiendish Yellow",5,["e3941e"]],["Daemonic Yellow",5,["fcca19"]],["Warped Yellow",5,["fcd32f"]],["Space Dust",5,["fde36b"]],["Ice Yellow",5,["feee9b"]],["Molten Lava",5,["f03d31"]],["Burning Ore",5,["f15026"]],["Lava Orange",5,["f46d16"]],["Flickering Flame",5,["f57b2e"]],["Glowing Inferno",5,["f78f2c"]],["Inner Light",5,["fbc644"]],["Resplendent Red",6,["951f2b"]],["Angelic Red",6,["d62135"]],["Legendary Red",6,["ef3539"]],["Sacred Scarlet",6,["f14a41"]],["Violent Vermillion",6,["f36156"]],["Raging Rouge",6,["f57978"]],["Oak Brown",4,["352324"]],["Tree Ancient",4,["482c29"]],["Dryad Brown",4,["5a2e2a"]],["Fur Brown",4,["74393e"]],["Ruddy Umber",4,["934b48"]],["Buffed Hide",4,["b16860"]],["Basilisk Red",6,["681e34"]],["Wyvern Fury",6,["98243e"]],["Dragon Red",6,["bf1e37"]],["Pure Red",6,["cf181f"]],["Blood Chalice",6,["da3448"]],["Raging Rose",6,["e94b59"]],["Wicked Pink",7,["d00586"]],["Impish Rouge",7,["dc35a3"]],["Pixie Pink",7,["db50b0"]],["Weird Elixir",7,["e47cc4"]],["Pink Potion",7,["f9a8d8"]],["Doomfire Drab",7,["fcd1ea"]],["Terrestrial Titan",8,["2e2b41"]],["Alien Purple",8,["5b48a7"]],["Cultist Purple",8,["6756b0"]],["Hexed Violet",8,["8d78c3"]],["Violet Coven",8,["ac8fcf"]],["Kraken Lavender",8,["d9c7e7"]],["Diabolic Plum",8,["4e276e"]],["Magecast Magenta",8,["6a339b"]],["Warlock Magenta",8,["7f3aa1"]],["Spellbound Fuchsia",8,["ad36a1"]],["Enchanted Pink",8,["b554b0"]],["Diviner Light",8,["d78ecd"]],["Mulled Berry",8,["5b2a41"]],["Moldy Wine",8,["78284a"]],["Elder Flower",8,["a64279"]],["Forbidden Fruit",8,["cf76a9"]],["Figgy Pink",8,["e6a0c9"]],["Wilted Rose",8,["eebada"]],["Moonstone Skin",9,["c6696b"]],["Agate Skin",9,["d87573"]],["Barbarian Flesh",9,["f68874"]],["Ruby Skin",9,["f9ab93"]],["Opal Skin",9,["fbcbc0"]],["Pearl Skin",9,["fde0d7"]],["Carnelian Skin",9,["58353f"]],["Tiger’s Eye Skin",9,["8d3e4a"]],["Topaz Skin",9,["b2474b"]],["Jasper Skin",9,["ba656d"]],["Tourmaline Skin",9,["e28c84"]],["Leopard Stone Skin",9,["e9abad"]],["Obsidian Skin",9,["43363a"]],["Onyx Skin",9,["6c5048"]],["Mocca Skin",9,["7e5c52"]],["Amber Skin",9,["c19977"]],["Dorado Skin",9,["ecc290"]],["Quartz Skin",9,["efcda9"]],["Disgusting Slime",10,["678917","a2d622","a2d622"]],["Dry Blood",10,["1e060c","1e060c","330d16"]],["True Blood",10,["66091a","930d26","930d26"]],["Dark Rust",10,["1f0e0e","1f0e0e","351a1a"]],["Fresh Rust",10,["7d2c17","c54323","c54323"]],["Verdigris",10,["428161","68c999","68c999"]],["Oil Stains",10,["16181a","16181a","262b2e"]],["Oozing Vomit",10,["635011","977519","977519"]],["Warpaints Stabilizer",11,["ffffff","ffffff","ffffff"]],["Warpaints Retarder",11,["ffffff","ffffff","ffffff"]],["Gloss Varnish",11,["ffffff","ffffff","ffffff"]],["Matt Varnish",11,["ffffff","ffffff","ffffff"]],["Brush-On Primer",11,["808180","868887","8c8e8e"]],["Plasma Coil Glow",12,["52c7f4","64cdf5","77d3f6"]],["Data System Glow",12,["71aa46","7ecd51","8ed362"]],["Lens Flare Glow",12,["fff427","fff53d","fff655"]],["Radiation Glow",12,["f89d4d","f9a75c","f9b16d"]],["Power Node Glow",12,["ff5eab","ff73b4","ff88bd"]],["Rough Iron",13,["201915","28201a","342a23"]],["Red Copper",13,["4a2329","612e35","7f3c45"]],["Weapon Bronze",13,["763e09","9a510b","c76a0f"]],["True Copper",13,["643926","804a31","a86241"]],["Evil Chrome",13,["573226","714131","955641"]],["True Brass",13,["5c5549","797061","9e9380"]],["Tainted Gold",13,["413d24","545030","6e693e"]],["Greedy Gold",13,["774e11","9b6615","c9851c"]],["Bright Gold",13,["7b5f0f","9d7b12","cea318"]],["Mithril",13,["7b7979","a09e9f","d2d1d1"]],["Shining Silver",13,["646262","848282","acabac"]],["Plate Mail Metal",13,["4a4849","615f60","7f7d7d"]],["Gun Metal",13,["393737","4a4748","615e5e"]],["Cobalt Metal",13,["232f31","2b3e3f","395254"]],["Death Metal",13,["1d1a1a","242121","2f2c2b"]],["Dark Emerald",13,["283417","32441d","425a26"]],["Glittering Green",13,["23542c","2d7039","3b934b"]],["Gemstone Red",13,["5e1019","7c141f","9f1a29"]],["Dark Tone",14,["151312","262221","292524"]],["Strong Tone",14,["1c140f","32231a","36271d"]],["Soft Tone",14,["382618","5f3f27","6a4a2e"]],["Light Tone",14,["553208","904c0d","a2610f"]],["Sepia Tone",14,["4f260b","863813","964a15"]],["Rust Tone",14,["2e190c","512d15","573117"]],["Dark Red Tone",14,["1f0e12","37181f","3c1b23"]],["Red Tone",14,["391119","601c2a","6c2031"]],["Orange Tone",14,["4c1b0b","7d2d12","903415"]],["Green Tone",14,["162417","253e27","2a462c"]],["Military Shade",14,["1d1f0d","343717","383c1a"]],["Blue Tone",14,["152236","243a5d","284169"]],["Dark Blue Tone",14,["12151d","202531","232a38"]],["Purple Tone",14,["21162a","382546","3f2b52"]],["Magenta Tone",14,["4b0027","7f0043","8e004c"]],["Strong Skin Shade",14,["211211","39201e","3f2321"]],["Dark Skin Shade",14,["211819","3a292b","3f2e31"]],["Wash Medium",14,["7b7979","7b7979","e9e9e9"]]];
+const G=["Sive i bijele","Plave","Tirkizne","Zelene","Smeđe i zemljane","Žute i narančaste","Crvene","Roze","Ljubičaste i ružičaste","Tonovi kože","Efekti","Lakovi i mediji","Glow","Metalik","Washevi i tonovi"];
+const $=id=>document.getElementById(id),KEY="arsenal-v1";
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const ids=new Set(P.map(p=>slug(p[0])));
+let own=new Set(),filter="all",ref=null,ready=false,writing=false,dirty=false;
+const pending=new Map();
+try{JSON.parse(localStorage.getItem(KEY)||"[]").forEach(i=>ids.has(i)&&own.add(i))}catch(e){}
+const cards=P.map(([n,gi,c])=>{
+ const b=document.createElement("button");b.className="p";b.type="button";b.title=n;
+ const lum=h=>[0,2,4].reduce((a,k,x)=>a+parseInt(h.slice(k,k+2),16)*[.299,.587,.114][x],0);
+ if(lum(c.length>1?c[1]:c[0])>140)b.classList.add("light");
+ const e=document.createElement("em"),i=document.createElement("i"),t=document.createElement("b");
+ i.style.background=c.length>1?`linear-gradient(135deg,#${c[0]},#${c[2]} 50%,#${c[1]})`:"#"+c[0];
+ t.textContent=n;b.append(e,i,t);
+ const card={id:slug(n),n,gi,el:b};b.onclick=()=>set(card.id,!own.has(card.id));return card;
+});
+let view=innerWidth<600?"groups":"poster",sig="";
+try{const v=localStorage.getItem(KEY+"-view");if(v==="groups"||v==="poster")view=v}catch(e){}
+const poster=document.createElement("div");poster.className="comb";
+const secs=G.map((g,gi)=>{
+ const s=document.createElement("section");s.innerHTML="<h2></h2><div class=comb></div>";
+ return{s,h:s.firstChild,comb:s.lastChild,g,mine:cards.filter(c=>c.gi===gi)};
+});
+const none=document.createElement("p");none.id="empty";$("list").append(poster,...secs.map(x=>x.s),none);
+function comb(el,list,per,w){
+ el.style.setProperty("--w",w+"px");
+ const rows=[];
+ for(let k=0;k<list.length;k+=per){const r=document.createElement("div");r.className="hr"+(rows.length%2?" odd":"");r.append(...list.slice(k,k+per).map(c=>c.el));rows.push(r)}
+ el.replaceChildren(...rows);
+}
+function draw(){
+ const q=$("q").value.trim().toLowerCase();let shown=0;
+ cards.forEach(c=>{const o=own.has(c.id);c.el.setAttribute("aria-pressed",o);
+  c.match=(filter==="all"||(filter==="own")===o)&&c.n.toLowerCase().includes(q);if(c.match)shown++;
+  c.el.classList.toggle("dim",view==="poster"&&!c.match)});
+ const cw=$("list").clientWidth-32;
+ const w=view==="poster"?Math.max(70,Math.min(110,Math.floor((cw-51)/18.5))):(cw<500?76:92);
+ const per=Math.max(2,Math.floor((cw-w/2)/(w+3)));
+ const next=view==="poster"?"p"+w:"g"+w+":"+per+":"+cards.filter(c=>c.match).map(c=>c.id);
+ const focus=document.activeElement;
+ poster.hidden=view!=="poster";
+ secs.forEach(x=>{const m=x.mine.filter(c=>c.match);x.s.hidden=view!=="groups"||!m.length;
+  x.h.textContent=x.g;const sp=document.createElement("span");sp.textContent=x.mine.filter(c=>own.has(c.id)).length+" / "+x.mine.length;x.h.append(sp)});
+ if(next!==sig){sig=next;
+  if(view==="poster")comb(poster,cards,18,w);
+  else secs.forEach(x=>comb(x.comb,x.mine.filter(c=>c.match),per,w));
+  if(focus?.classList.contains("p"))focus.focus({preventScroll:true});}
+ document.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===view));
+ none.hidden=shown>0;none.textContent=filter==="own"&&!own.size?"Još nemaš označenih boja. Prebaci na „Sve” i klikni one koje imaš.":"Nema boja za ovaj prikaz.";
+ $("count").textContent=own.size+" / "+P.length;$("fill").style.width=own.size/P.length*100+"%";
+}
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{view=b.dataset.v;try{localStorage.setItem(KEY+"-view",view)}catch(e){}draw()});
+addEventListener("resize",draw);
+function local(){try{localStorage.setItem(KEY,JSON.stringify([...own]))}catch(e){}}
+function set(id,on){on?own.add(id):own.delete(id);pending.set(id,on);local();draw();push()}
+async function push(){
+ if(!ref||!ready)return;
+ if(writing){dirty=true;return}
+ writing=true;$("status").textContent="Spremam…";
+ const sent=new Map(pending);
+ try{await ref.set({owned:[...own]});sent.forEach((v,k)=>{if(pending.get(k)===v)pending.delete(k)});$("status").textContent="Spremljeno."}
+ catch(e){$("status").textContent="Spremanje nije uspjelo, pokušat ću opet kod sljedećeg klika.";dirty=false}
+ writing=false;if(dirty){dirty=false;push()}
+}
+$("q").oninput=draw;
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+let armed=0;
+function disarm(){clearTimeout(armed);armed=0;$("reset").textContent="Resetiraj"}
+$("reset").onclick=()=>{
+ if(!own.size){$("status").textContent="Nema označenih boja.";return}
+ if(!armed){$("reset").textContent="Obrisati sve oznake? Klikni opet";armed=setTimeout(disarm,4000);return}
+ disarm();own.forEach(i=>pending.set(i,false));own.clear();local();draw();$("status").textContent="Sve oznake su obrisane.";push();
+};
+$("copy").onclick=async()=>{
+ const text=secs.map(x=>{const m=x.mine.filter(c=>!own.has(c.id));return m.length?x.g+":\n"+m.map(c=>"- "+c.n).join("\n"):""}).filter(Boolean).join("\n\n")||"Imaš sve boje!";
+ try{await navigator.clipboard.writeText(text);$("status").textContent="Popis nedostajućih boja je kopiran."}
+ catch(e){const o=$("out");o.value=text;o.hidden=false;o.select();$("status").textContent="Popis je ispod, označi ga i kopiraj."}
+};
+$("load").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const a=JSON.parse(await f.text()).owned.filter(i=>ids.has(i));a.forEach(i=>{own.add(i);pending.set(i,true)});local();draw();push();$("status").textContent="Učitano boja: "+a.length}
+ catch(err){$("status").textContent="Ta datoteka nije backup arsenala."}
+ e.target.value="";
+};
+draw();
+(async()=>{
+ const c=window.claude;
+ const offline=()=>{$("status").textContent="Oznake se spremaju samo u ovom pregledniku."};
+ if(!c){offline();$("save").hidden=false;$("save").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({owned:[...own]})],{type:"application/json"}));a.download="arsenal-boja.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};return}
+ c.use("downloads").then(d=>{if(!d)return;$("save").hidden=false;$("save").onclick=()=>d.save({filename:"arsenal-boja.json",data:JSON.stringify({owned:[...own]})}).catch(()=>{$("status").textContent="Backup nije spremljen."})});
+ c.use("desktop").then(async d=>{if(!d?.install)return;if(await d.install.state()==="available"){const b=$("install");b.hidden=false;b.onclick=()=>d.install.request()}}).catch(()=>{});
+ const t=setTimeout(offline,10000);
+ try{
+  const [db,user]=await Promise.all([c.use("db"),c.use("user")]);
+  const uid=db&&user?await user.id():null;
+  if(!uid){clearTimeout(t);offline();return}
+  ref=db.doc("data/users/"+uid+"/arsenal");
+  ref.onSnapshot(s=>{
+   if(s.metadata?.fromCache&&!s.exists)return;
+   clearTimeout(t);
+   const first=!ready;ready=true;
+   if(s.exists){own=new Set((s.data().owned||[]).filter(i=>ids.has(i)));pending.forEach((v,k)=>v?own.add(k):own.delete(k))}
+   local();draw();
+   if(first)$("status").textContent="Klikni boju koju imaš. Sprema se automatski.";
+   if(first&&(pending.size||(!s.exists&&own.size)))push();
+  },()=>{clearTimeout(t);offline()});
+ }catch(e){clearTimeout(t);offline()}
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
